@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBloom | Student Study Planner</title>
+<style>
+:root{--ink:#20243a;--muted:#777d91;--purple:#6d5ce8;--lav:#f0edff;--mint:#dff7ee;--peach:#fff0e5;--line:#ececf3;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f7f8fc;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#5c4bd8,#8c7cf4);color:white;padding:28px max(22px,calc((100% - 1120px)/2)) 34px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.date{font-size:13px;opacity:.9}
+h1{font-size:clamp(27px,4vw,38px);margin:28px 0 7px}.sub{opacity:.9;margin:0;font-size:15px}
+main{max-width:1120px;margin:26px auto;padding:0 22px 48px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:-2px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 6px 22px #29235c08}
+.stat{padding:17px 19px}.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font-size:27px;margin-top:5px}
+.layout{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:20px}.panel{padding:21px}.panel h2{font-size:18px;margin:0 0 5px}.hint{color:var(--muted);font-size:13px;margin:0 0 17px}
+.progress-track{height:9px;background:#efeff7;border-radius:20px;overflow:hidden;margin:12px 0 5px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6d5ce8,#9b8eff);border-radius:20px;transition:width .25s}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.task-list{display:grid;gap:9px}.task{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:12px}.task input{width:17px;height:17px;accent-color:var(--purple);cursor:pointer}.task-info{flex:1;min-width:0}.task-title{font-size:14px;font-weight:650}.task.done .task-title{text-decoration:line-through;color:#999}.meta{font-size:12px;color:var(--muted);margin-top:3px}.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:var(--lav);color:#5d50c7;white-space:nowrap}
+.form-row{display:flex;gap:8px;margin-top:15px}.form-row input,.form-row select{min-width:0;flex:1;border:1px solid #dedee9;border-radius:10px;padding:11px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--purple);color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(.96)}.secondary{background:#f0edff;color:#5d50c7}
+.subjects{display:grid;gap:10px}.subject{display:flex;align-items:center;gap:10px}.dot{width:10px;height:10px;border-radius:50%;background:#8b7df0}.subject span:nth-child(2){flex:1;font-size:14px;font-weight:600}.subject small{color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.day{background:#f7f6ff;border-radius:10px;text-align:center;padding:10px 3px;font-size:11px;color:var(--muted)}.day b{display:block;font-size:14px;color:var(--ink);margin-top:5px}.day.today{background:var(--purple);color:white}.day.today b{color:white}
+.tip{background:linear-gradient(120deg,#e9fff5,#f0edff);border-radius:14px;padding:15px;margin-top:16px;font-size:13px;line-height:1.5}.tip b{display:block;margin-bottom:4px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 25px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:22px}.form-row{flex-wrap:wrap}.form-row input{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">✦ StudyBloom</div><div class="date" id="todayLabel"></div></div>
+  <h1>Make today count. 📚</h1>
+  <p class="sub">A little progress every day adds up to big achievements.</p>
+</header>
+<main>
+  <section class="stats">
+    <div class="stat"><small>Tasks completed</small><strong id="doneCount">0</strong></div>
+    <div class="stat"><small>Tasks remaining</small><strong id="leftCount">0</strong></div>
+    <div class="stat"><small>Daily progress</small><strong id="percentCount">0%</strong></div>
+  </section>
+  <div class="layout">
+    <section class="panel">
+      <h2>Today's study tasks</h2><p class="hint">Check off each task as you finish it.</p>
+      <div class="progress-label"><span>Daily goal</span><span id="progressText">0% complete</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="task-list" id="taskList"></div>
+      <form class="form-row" id="taskForm">
+        <input id="taskInput" placeholder="Add a study task..." maxlength="70" required>
+        <select id="subjectSelect" aria-label="Subject"><option>Maths</option><option>Science</option><option>English</option><option>History</option><option>Computer</option><option>Other</option></select>
+        <button type="submit">+ Add task</button>
+      </form>
+    </section>
+    <aside>
+      <section class="panel">
+        <h2>My subjects</h2><p class="hint">Your study focus areas</p>
+        <div class="subjects">
+          <div class="subject"><i class="dot" style="background:#7b6cf0"></i><span>Mathematics</span><small>Practice</small></div>
+          <div class="subject"><i class="dot" style="background:#39b98b"></i><span>Science</span><small>Revise</small></div>
+          <div class="subject"><i class="dot" style="background:#f1a45f"></i><span>English</span><small>Read</small></div>
+          <div class="subject"><i class="dot" style="background:#e27d9a"></i><span>History</span><small>Review</small></div>
+          <div class="subject"><i class="dot" style="background:#55a8d8"></i><span>Computer</span><small>Practice</small></div>
+        </div>
+      </section>
+      <section class="panel" style="margin-top:18px">
+        <h2>This week</h2><p class="hint">One day at a time.</p>
+        <div class="week" id="weekGrid"></div>
+        <div class="tip"><b>🌱 Study tip</b>Try 25 minutes of focused study, then take a 5-minute break. Keep your phone away while you focus.</div>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer>Your planner saves tasks in this browser automatically. Keep growing! ✨</footer>
+<script>
+const defaultTasks=[
+ {title:"Revise algebra formulas",subject:"Maths",done:false},
+ {title:"Read the chapter on plants",subject:"Science",done:false},
+ {title:"Practice 10 English vocabulary words",subject:"English",done:false},
+ {title:"Review yesterday's notes",subject:"History",done:false}
+];
+let tasks;
+try{tasks=JSON.parse(localStorage.getItem("studybloom_tasks"))||defaultTasks}catch(e){tasks=defaultTasks}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("studybloom_tasks",JSON.stringify(tasks))}
+function render(){
+ const list=$("taskList");list.innerHTML="";
+ tasks.forEach((task,index)=>{
+  const row=document.createElement("div");row.className="task"+(task.done?" done":"");
+  const check=document.createElement("input");check.type="checkbox";check.checked=task.done;check.setAttribute("aria-label","Mark "+task.title+" complete");
+  check.addEventListener("change",()=>{tasks[index].done=check.checked;save();render()});
+  const info=document.createElement("div");info.className="task-info";
+  const title=document.createElement("div");title.className="task-title";title.textContent=task.title;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent=task.done?"Completed":"Study task";
+  info.append(title,meta);
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=task.subject;
+  row.append(check,info,tag);list.append(row);
+ });
+ const done=tasks.filter(t=>t.done).length,total=tasks.length,pct=total?Math.round(done/total*100):0;
+ $("doneCount").textContent=done;$("leftCount").textContent=total-done;$("percentCount").textContent=pct+"%";
+ $("progressText").textContent=pct+"% complete";$("progressFill").style.width=pct+"%";
+}
+$("taskForm").addEventListener("submit",e=>{e.preventDefault();const title=$("taskInput").value.trim();if(!title)return;tasks.push({title,subject:$("subjectSelect").value,done:false});save();$("taskInput").value="";render()});
+const now=new Date();$("todayLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+const start=new Date(now);start.setDate(now.getDate()-((now.getDay()+6)%7));
+const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+days.forEach((day,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const el=document.createElement("div");el.className="day"+(d.toDateString()===now.toDateString()?" today":"");el.innerHTML=day+"<b>"+d.getDate()+"</b>";$("weekGrid").append(el)});
+render();
+</script>
+</body>
+</html>
